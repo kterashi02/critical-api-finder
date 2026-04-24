@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Rewritten test copies produced by `critical-api-find`.
+*.critical.spec.ts
+*.critical.spec.js
+*.critical.test.ts
+*.critical.test.js
+
+# Verify results
+critical-api-results/
