@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.critical.spec.ts
+*.critical.spec.js
+critical-api-results/
