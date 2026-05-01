@@ -21,8 +21,9 @@
   "scripts": {
     "build": "tsc",
     "test": "tsx --test src/**/*.test.ts",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "pnpm run build"
   },
+  "packageManager": "pnpm@9.15.9",
   "peerDependencies": {
     "@playwright/test": ">=1.40.0"
   },
