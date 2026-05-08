@@ -6,18 +6,11 @@ import { readExcludeFile, isExcluded, type ExcludeRule } from "./excludes.js";
 /**
  * Re-export the public surface of `@playwright/test` so that tests whose
  * imports have been rewritten from `@playwright/test` to this package keep
- * resolving the same identifiers.
+ * resolving the same identifiers (chromium / firefox / webkit / selectors /
+ * expect / devices / etc.). The local `test` defined below shadows the one
+ * from `@playwright/test`.
  */
-export {
-  expect,
-  devices,
-  defineConfig,
-  mergeTests,
-  mergeExpects,
-  request,
-} from "@playwright/test";
-
-export type * from "@playwright/test";
+export * from "@playwright/test";
 
 export { normalizePathname, patternToRegex } from "./normalize.js";
 
@@ -136,7 +129,13 @@ export const test = baseTest.extend({
         }
 
         if (collectFile) {
-          appendFileSync(collectFile, `${method} ${normalized}\n`);
+          try {
+            appendFileSync(collectFile, `${method} ${normalized}\n`);
+          } catch (e) {
+            process.stderr.write(
+              `[critical-api-finder] failed to append to collect file ${collectFile}: ${(e as Error).message}\n`,
+            );
+          }
         }
 
         if (blockedRegex && blockedRegex.test(pathname)) {
