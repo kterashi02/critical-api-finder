@@ -5,11 +5,24 @@ import path from "node:path";
  * Rewrite any import / require that references `@playwright/test` so it
  * resolves to this package instead. The source file itself is never mutated;
  * the CLI writes the rewritten content to a sibling file.
+ *
+ * The rewrite is anchored to the start of a line so that occurrences inside
+ * string literals or comments (e.g. `console.log("from '@playwright/test'")`,
+ * `// import x from "@playwright/test"`) are not touched. Imports must
+ * therefore start with the `import` keyword (or a continuation line whose
+ * `from` is reached without crossing a `;`); the `require` form must start
+ * with `const` / `let` / `var`. This covers the common Playwright spec
+ * idioms while leaving prose alone. AST-based rewriting would be more
+ * robust but is overkill for the patterns Playwright tests actually use.
  */
+const IMPORT_RE = /^([\t ]*import\b[^;]*?\bfrom\s+['"])@playwright\/test(['"])/gm;
+const REQUIRE_RE =
+  /^([\t ]*(?:const|let|var)\b[^;]*?\brequire\s*\(\s*['"])@playwright\/test(['"]\s*\))/gm;
+
 export function rewriteImports(source: string): string {
   return source
-    .replace(/(from\s+['"])@playwright\/test(['"])/g, `$1critical-api-finder$2`)
-    .replace(/(require\s*\(\s*['"])@playwright\/test(['"]\s*\))/g, `$1critical-api-finder$2`);
+    .replace(IMPORT_RE, `$1critical-api-finder$2`)
+    .replace(REQUIRE_RE, `$1critical-api-finder$2`);
 }
 
 /**
