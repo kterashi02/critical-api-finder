@@ -108,8 +108,15 @@ function parseArgs(argv: string[]): CliOptions {
       excludeFile = args[++i];
     } else if (a.startsWith("--exclude-file=")) {
       excludeFile = a.slice("--exclude-file=".length);
-    } else if (!a.startsWith("-")) testPath = a;
-    else {
+    } else if (!a.startsWith("-")) {
+      if (testPath !== undefined) {
+        process.stderr.write(
+          `Multiple test files are not supported (got "${testPath}" and "${a}")\n`,
+        );
+        usage();
+      }
+      testPath = a;
+    } else {
       process.stderr.write(`Unknown option: ${a}\n`);
       usage();
     }
@@ -242,6 +249,18 @@ async function main(): Promise<void> {
     removeIfExists(collectFile);
   };
 
+  // Ensure we still wipe the rewritten spec and tmp collect file when the
+  // user Ctrl-Cs out of the block loop. Without this, the generated
+  // *.critical.spec.ts gets left behind and the tmp file accumulates.
+  const onSignal = (signal: NodeJS.Signals) => {
+    cleanup();
+    // 128 + signal number is the conventional shell exit code for signals.
+    const code = signal === "SIGINT" ? 130 : 143;
+    process.exit(code);
+  };
+  process.on("SIGINT", onSignal);
+  process.on("SIGTERM", onSignal);
+
   try {
     // --- Baseline + API collection ---
     fs.writeFileSync(collectFile, "");
@@ -269,8 +288,15 @@ async function main(): Promise<void> {
     for (const line of raw) {
       if (seen.has(line)) continue;
       seen.add(line);
-      const [method, pattern] = line.split(" ", 2);
-      if (!method || !pattern) continue;
+      // Use indexOf rather than split(" ", 2): the latter discards anything
+      // past the second token, so if a future change writes additional
+      // whitespace-separated metadata to the collect file it would silently
+      // be dropped. indexOf preserves the rest of the line in `pattern`.
+      const sp = line.indexOf(" ");
+      if (sp <= 0) continue;
+      const method = line.slice(0, sp);
+      const pattern = line.slice(sp + 1);
+      if (!pattern) continue;
       apis.push({ method, pattern });
     }
     process.stdout.write(`Collected ${apis.length} unique API patterns\n`);
