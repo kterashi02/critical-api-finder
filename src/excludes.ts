@@ -29,6 +29,11 @@ export function parseExcludeLine(line: string): ExcludeRule | null {
 
   const parts = trimmed.split(/\s+/);
   if (parts.length === 1) {
+    // Reject anything that does not look like a path. Without this guard a
+    // line containing only a verb (e.g. "GET") would be parsed as a literal
+    // pattern, which never matches but does so silently — leaving the user
+    // wondering why their exclude has no effect.
+    if (!parts[0].startsWith("/")) return null;
     return {
       method: null,
       regex: patternToRegex(parts[0]),
@@ -39,6 +44,7 @@ export function parseExcludeLine(line: string): ExcludeRule | null {
     const methodCandidate = parts[0].toUpperCase();
     const valid = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"];
     if (!valid.includes(methodCandidate)) return null;
+    if (!parts[1].startsWith("/")) return null;
     return {
       method: methodCandidate,
       regex: patternToRegex(parts[1]),

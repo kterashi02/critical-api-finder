@@ -51,6 +51,19 @@ test("parseExcludeLine: three or more tokens returns null", () => {
   strictEqual(parseExcludeLine("GET /api/foo extra"), null);
 });
 
+test("parseExcludeLine: bare method without path returns null", () => {
+  strictEqual(parseExcludeLine("GET"), null);
+});
+
+test("parseExcludeLine: single token without leading slash returns null", () => {
+  strictEqual(parseExcludeLine("api/foo"), null);
+  strictEqual(parseExcludeLine("foo"), null);
+});
+
+test("parseExcludeLine: method + non-path returns null", () => {
+  strictEqual(parseExcludeLine("GET api/foo"), null);
+});
+
 test("readExcludeFile: missing file returns empty list", () => {
   const nonexistent = path.join(os.tmpdir(), `critical-api-excludes-missing-${Date.now()}.txt`);
   deepStrictEqual(readExcludeFile(nonexistent), []);
