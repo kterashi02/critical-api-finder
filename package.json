@@ -2,6 +2,23 @@
   "name": "critical-api-finder",
   "version": "0.1.0",
   "description": "Find APIs critical to a Playwright-tested user journey by blocking each and observing failure.",
+  "keywords": [
+    "playwright",
+    "e2e",
+    "fault-injection",
+    "critical-path",
+    "testing"
+  ],
+  "author": "kterashi02",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kterashi02/critical-api-finder.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kterashi02/critical-api-finder/issues"
+  },
+  "homepage": "https://github.com/kterashi02/critical-api-finder#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -16,14 +33,21 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc",
     "test": "tsx --test src/**/*.test.ts",
     "prepublishOnly": "pnpm run build"
   },
   "packageManager": "pnpm@9.15.9",
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@playwright/test": ">=1.40.0"
   },
